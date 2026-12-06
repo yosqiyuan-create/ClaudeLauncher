@@ -1,4 +1,4 @@
 #!/bin/bash
-# Claudeランチャー by Urushihara v1.1（起動スクリプト）
+# Claudeランチャー by Urushihara v1.2（起動スクリプト）
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 exec /usr/bin/osascript -l JavaScript "$RES/ui.js" "$RES"
