@@ -4,7 +4,7 @@
 
 ZIP="$1"
 BASE="$HOME/BuildWork"
-PROMPT='このフォルダのアプリを組み立ててください。リポジトリの中の組み立てスクリプト（build_mac.sh 等）を使い、完成した .app を作り、zip にしてデスクトップに置いてください。途中でテストや部品の不足で止まったら、原因を調べて、ソースの意味を変えない範囲で直してから続けてください。終わったら、出来た .app と zip の場所を報告してください。'
+PROMPT='このフォルダのアプリを組み立ててください。リポジトリの中の組み立てスクリプト（build_mac.sh 等）を使い、完成した .app を作り、デスクトップに置いてください。.app の zip は作らないでください（組み立てスクリプトが zip を作る場合も、デスクトップには置かないでください）。途中でテストや部品の不足で止まったら、原因を調べて、ソースの意味を変えない範囲で直してから続けてください。終わったら、出来た .app の場所を報告してください。'
 
 RED=$'\033[1;31m'; GRN=$'\033[1;32m'; BLU=$'\033[1;34m'; RST=$'\033[0m'
 
@@ -37,7 +37,7 @@ make_src_zip() {
   APP="$(printf '%s' "$NAME" | sed -E 's/[-_ ][sS][rR][cC]$//; s/[-_ ][vV]?[0-9]+(\.[0-9]+)*$//')"
   [ -n "$APP" ] || APP="$NAME"
   local DESK="$HOME/Desktop"; mkdir -p "$DESK"
-  local OUT="$DESK/${APP}-src.zip" TMPZ="$BASE/.launcher/src_$$.zip"
+  local OUT="$DESK/${APP}.zip" TMPZ="$BASE/.launcher/src_$$.zip"
   rm -f "$TMPZ"
   if ! command -v zip >/dev/null 2>&1; then
     echo "${RED}✖ zip コマンドが見つからないため、ソース zip は作れませんでした。${RST}"; return
