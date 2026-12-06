@@ -1,7 +1,7 @@
--- Claudeランチャー by Urushihara v1.2
+-- Claudeランチャー by Urushihara v1.3
 -- アイコンに zip を重ねる → そのまま組み立て開始（画面は開かない）
 -- アイコンをダブルクリック → 今までどおりの画面を開く
-property appTitle : "Claudeランチャー by Urushihara v1.2"
+property appTitle : "Claudeランチャー by Urushihara v1.3"
 
 on resDir()
 	return (POSIX path of (path to me)) & "Contents/Resources/"

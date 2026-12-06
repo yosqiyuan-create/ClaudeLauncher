@@ -1,12 +1,12 @@
 #!/bin/bash
-# Claudeランチャー by Urushihara v1.2 — デスクトップに置くインストーラー
+# Claudeランチャー by Urushihara v1.3 — デスクトップに置くインストーラー
 # 同梱の Claudeランチャー.app の部品から、アイコンに zip を重ねられる形のアプリを
 # この Mac の上で組み立ててデスクトップに置きます。
 DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC="$DIR/Claudeランチャー.app"
 RES="$SRC/Contents/Resources"
 DEST="$HOME/Desktop/Claudeランチャー.app"
-VER="1.2"
+VER="1.3"
 pause_exit() { echo; read -n 1 -s -r -p "何かキーを押すと閉じます"; echo; exit "${1:-0}"; }
 
 echo "==== Claudeランチャー by Urushihara v$VER インストール ===="

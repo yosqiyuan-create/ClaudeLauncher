@@ -1,10 +1,10 @@
 #!/bin/bash
-# Claudeランチャー by Urushihara v1.2 — ターミナル内で動く組み立て開始スクリプト
+# Claudeランチャー by Urushihara v1.3 — ターミナル内で動く組み立て開始スクリプト
 # 失敗してもこのウィンドウは閉じません（最後に普通のシェルを残します）。
 
 ZIP="$1"
 BASE="$HOME/BuildWork"
-PROMPT='このフォルダのアプリを組み立ててください。リポジトリの中の組み立てスクリプト（build_mac.sh 等）を使い、完成した .app を作り、zip にしてデスクトップに置いてください。途中でテストや部品の不足で止まったら、原因を調べて、ソースの意味を変えない範囲で直してから続けてください。組み立てが成功したら、続けて GitHub アップロード用のソース zip も作ってください。中身はこのアプリのソース一式で、作業フォルダの中の README がある階層（リポジトリの本体の階層）の中身を zip の直下に入れてください（上位のフォルダごと入れない）。build フォルダ、dist フォルダ、__pycache__ フォルダ、.git フォルダ、.app 本体、既にある zip ファイル、ビルドログ（build.log など）は除いてください。名前は「<アプリ名>-<バージョン>-src.zip」（例： cinemavibe-1.5.0-src.zip）とし、バージョンはアプリ本体の版番号から取って、デスクトップに置いてください。このソース zip は完成した .app の zip とは別物で、両方を作ってください。終わったら、出来た .app と zip の場所、ソース zip の場所と中身の合計サイズを報告してください。'
+PROMPT='このフォルダのアプリを組み立ててください。リポジトリの中の組み立てスクリプト（build_mac.sh 等）を使い、完成した .app を作り、zip にしてデスクトップに置いてください。途中でテストや部品の不足で止まったら、原因を調べて、ソースの意味を変えない範囲で直してから続けてください。終わったら、出来た .app と zip の場所を報告してください。'
 
 RED=$'\033[1;31m'; GRN=$'\033[1;32m'; BLU=$'\033[1;34m'; RST=$'\033[0m'
 
@@ -22,8 +22,45 @@ fail() {
   stay_open
 }
 
+# 組み立て成功後に GitHub アップロード用のソース zip を作る（Claude は使わない）
+make_src_zip() {
+  echo
+  echo "▶ アップロード用のソース zip を作っています…"
+  # README.md がある一番浅い階層（build / dist / .git などの中は見ない）
+  local SRCDIR="" RM
+  RM="$(cd "$WORK" && find . \( -name build -o -name dist -o -name .git -o -name __pycache__ -o -name node_modules -o -name '*.app' \) -prune -o -type f -iname 'README.md' -print 2>/dev/null \
+        | awk -F/ '{print NF "\t" $0}' | sort -n | head -n1 | cut -f2-)"
+  if [ -n "$RM" ]; then SRCDIR="$WORK/$(dirname "$RM")"; else SRCDIR="$WORK"; fi
+  SRCDIR="$(cd "$SRCDIR" && pwd)"
+  # アプリ名 = 元 zip 名のアプリ名部分（末尾の -src や版番号を取る）
+  local APP
+  APP="$(printf '%s' "$NAME" | sed -E 's/[-_ ][sS][rR][cC]$//; s/[-_ ][vV]?[0-9]+(\.[0-9]+)*$//')"
+  [ -n "$APP" ] || APP="$NAME"
+  local DESK="$HOME/Desktop"; mkdir -p "$DESK"
+  local OUT="$DESK/${APP}-src.zip" TMPZ="$BASE/.launcher/src_$$.zip"
+  rm -f "$TMPZ"
+  if ! command -v zip >/dev/null 2>&1; then
+    echo "${RED}✖ zip コマンドが見つからないため、ソース zip は作れませんでした。${RST}"; return
+  fi
+  ( cd "$SRCDIR" && zip -r -q -y "$TMPZ" . \
+      -x 'build/*' '*/build/*' 'dist/*' '*/dist/*' '__pycache__/*' '*/__pycache__/*' \
+         '.git/*' '*/.git/*' '.git' '*/.git' '*.app/*' '*.zip' '*.log' '.DS_Store' '*/.DS_Store' )
+  if [ ! -s "$TMPZ" ]; then
+    echo "${RED}✖ ソース zip を作れませんでした（上の表示を確認してください）。${RST}"; rm -f "$TMPZ"; return
+  fi
+  mv -f "$TMPZ" "$OUT" || { echo "${RED}✖ ソース zip をデスクトップに置けませんでした。${RST}"; return; }
+  local TOTAL ZSIZE
+  TOTAL="$(unzip -l "$OUT" 2>/dev/null | tail -n1 | awk '{print $1}')"
+  ZSIZE="$(wc -c < "$OUT" | tr -d ' ')"
+  human() { awk -v b="$1" 'BEGIN{ if(b>=1048576) printf "%.1f MB", b/1048576; else if(b>=1024) printf "%.1f KB", b/1024; else printf "%d バイト", b }'; }
+  echo "${GRN}✔ ソース zip を作りました。${RST}"
+  echo "  場所        : $OUT"
+  echo "  元の階層    : $SRCDIR"
+  echo "  中身の合計  : $(human "${TOTAL:-0}")（zip の大きさ $(human "$ZSIZE")）"
+}
+
 printf '\033]0;Claudeランチャー\007'
-echo "${BLU}==== Claudeランチャー by Urushihara v1.2 ====${RST}"
+echo "${BLU}==== Claudeランチャー by Urushihara v1.3 ====${RST}"
 echo
 
 [ -n "$ZIP" ] || fail "zip ファイルが指定されていません。"
@@ -99,6 +136,7 @@ RC=$?
 echo
 if [ $RC -eq 0 ]; then
   echo "${GRN}✔ Claude Code が終了しました。${RST}"
+  make_src_zip
 else
   echo "${RED}✖ Claude Code がエラーで終了しました（終了コード $RC）。上の表示を確認してください。${RST}"
 fi
