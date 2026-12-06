@@ -1,10 +1,10 @@
 #!/bin/bash
-# Claudeランチャー by Urushihara v1.3 — ターミナル内で動く組み立て開始スクリプト
+# Claudeランチャー by Urushihara v1.4 — ターミナル内で動く組み立て開始スクリプト
 # 失敗してもこのウィンドウは閉じません（最後に普通のシェルを残します）。
 
 ZIP="$1"
 BASE="$HOME/BuildWork"
-PROMPT='このフォルダのアプリを組み立ててください。リポジトリの中の組み立てスクリプト（build_mac.sh 等）を使い、完成した .app を作り、デスクトップに置いてください。.app の zip は作らないでください（組み立てスクリプトが zip を作る場合も、デスクトップには置かないでください）。途中でテストや部品の不足で止まったら、原因を調べて、ソースの意味を変えない範囲で直してから続けてください。終わったら、出来た .app の場所を報告してください。'
+PROMPT='このフォルダのアプリを組み立ててください。リポジトリの中の組み立てスクリプト（build_mac.sh 等）を使い、完成した .app を作り、zip にしてデスクトップに置いてください。途中でテストや部品の不足で止まったら、原因を調べて、ソースの意味を変えない範囲で直してから続けてください。終わったら、出来た .app と zip の場所を報告してください。'
 
 RED=$'\033[1;31m'; GRN=$'\033[1;32m'; BLU=$'\033[1;34m'; RST=$'\033[0m'
 
@@ -28,7 +28,7 @@ make_src_zip() {
   echo "▶ アップロード用のソース zip を作っています…"
   # README.md がある一番浅い階層（build / dist / .git などの中は見ない）
   local SRCDIR="" RM
-  RM="$(cd "$WORK" && find . \( -name build -o -name dist -o -name .git -o -name __pycache__ -o -name node_modules -o -name '*.app' \) -prune -o -type f -iname 'README.md' -print 2>/dev/null \
+  RM="$(cd "$WORK" && find . \( -name build -o -name dist -o -name .git -o -name __pycache__ -o -name node_modules -o -name .venv -o -name .build -o -name .pytest_cache -o -name '*.app' \) -prune -o -type f -iname 'README.md' -print 2>/dev/null \
         | awk -F/ '{print NF "\t" $0}' | sort -n | head -n1 | cut -f2-)"
   if [ -n "$RM" ]; then SRCDIR="$WORK/$(dirname "$RM")"; else SRCDIR="$WORK"; fi
   SRCDIR="$(cd "$SRCDIR" && pwd)"
@@ -37,14 +37,14 @@ make_src_zip() {
   APP="$(printf '%s' "$NAME" | sed -E 's/[-_ ][sS][rR][cC]$//; s/[-_ ][vV]?[0-9]+(\.[0-9]+)*$//')"
   [ -n "$APP" ] || APP="$NAME"
   local DESK="$HOME/Desktop"; mkdir -p "$DESK"
-  local OUT="$DESK/${APP}.zip" TMPZ="$BASE/.launcher/src_$$.zip"
+  local OUT="$DESK/${APP}-src.zip" TMPZ="$BASE/.launcher/src_$$.zip"
   rm -f "$TMPZ"
   if ! command -v zip >/dev/null 2>&1; then
     echo "${RED}✖ zip コマンドが見つからないため、ソース zip は作れませんでした。${RST}"; return
   fi
   ( cd "$SRCDIR" && zip -r -q -y "$TMPZ" . \
       -x 'build/*' '*/build/*' 'dist/*' '*/dist/*' '__pycache__/*' '*/__pycache__/*' \
-         '.git/*' '*/.git/*' '.git' '*/.git' '*.app/*' '*.zip' '*.log' '.DS_Store' '*/.DS_Store' )
+         '.git/*' '*/.git/*' '.git' '*/.git' '.venv/*' '*/.venv/*' '.build/*' '*/.build/*' '.pytest_cache/*' '*/.pytest_cache/*' '*.app/*' '*.zip' '*.log' '.DS_Store' '*/.DS_Store' )
   if [ ! -s "$TMPZ" ]; then
     echo "${RED}✖ ソース zip を作れませんでした（上の表示を確認してください）。${RST}"; rm -f "$TMPZ"; return
   fi
@@ -60,7 +60,7 @@ make_src_zip() {
 }
 
 printf '\033]0;Claudeランチャー\007'
-echo "${BLU}==== Claudeランチャー by Urushihara v1.3 ====${RST}"
+echo "${BLU}==== Claudeランチャー by Urushihara v1.4 ====${RST}"
 echo
 
 [ -n "$ZIP" ] || fail "zip ファイルが指定されていません。"
