@@ -1,12 +1,12 @@
 #!/bin/bash
-# Claudeランチャー by Urushihara v1.4 — デスクトップに置くインストーラー
+# Claudeランチャー by Urushihara v1.5 — デスクトップに置くインストーラー
 # 同梱の Claudeランチャー.app の部品から、アイコンに zip を重ねられる形のアプリを
 # この Mac の上で組み立ててデスクトップに置きます。
 DIR="$(cd "$(dirname "$0")" && pwd)"
 SRC="$DIR/Claudeランチャー.app"
 RES="$SRC/Contents/Resources"
 DEST="$HOME/Desktop/Claudeランチャー.app"
-VER="1.4"
+VER="1.5"
 pause_exit() { echo; read -n 1 -s -r -p "何かキーを押すと閉じます"; echo; exit "${1:-0}"; }
 
 echo "==== Claudeランチャー by Urushihara v$VER インストール ===="
@@ -20,7 +20,7 @@ APP="$TMP/Claudeランチャー.app"
 
 echo "▶ アプリを組み立てています…"
 if /usr/bin/osacompile -o "$APP" "$RES/droplet.applescript"; then
-  cp -f "$RES/ui.js" "$RES/launch.sh" "$RES/run_build.sh" "$RES/AppIcon.icns" "$APP/Contents/Resources/"
+  cp -f "$RES/ui.js" "$RES/launch.sh" "$RES/run_build.sh" "$RES/upload_github.sh" "$RES/AppIcon.icns" "$APP/Contents/Resources/"
   cp -f "$RES/AppIcon.icns" "$APP/Contents/Resources/applet.icns"
   rm -f "$APP/Contents/Resources/Assets.car"
   P="$APP/Contents/Info.plist"

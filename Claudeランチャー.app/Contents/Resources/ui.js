@@ -1,7 +1,7 @@
-// Claudeランチャー by Urushihara v1.4 — 画面（JXA / Cocoa）。AI は入っていません。
+// Claudeランチャー by Urushihara v1.5 — 画面（JXA / Cocoa）。AI は入っていません。
 ObjC.import('Cocoa');
 
-var TITLE = 'Claudeランチャー by Urushihara v1.4';
+var TITLE = 'Claudeランチャー by Urushihara v1.5';
 var keep = []; // GC 防止
 
 function shq(s) { return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
@@ -156,7 +156,7 @@ function mainUI(res) {
   }
 
   label('Claudeランチャー', 20, 392, W - 40, 34, $.NSFont.boldSystemFontOfSize(26));
-  label('by Urushihara  v1.4', 20, 370, W - 40, 20, $.NSFont.systemFontOfSize(12), $.NSColor.secondaryLabelColor);
+  label('by Urushihara  v1.5', 20, 370, W - 40, 20, $.NSFont.systemFontOfSize(12), $.NSColor.secondaryLabelColor);
 
   var box = $.NSBox.alloc.initWithFrame($.NSMakeRect(30, 180, W - 60, 175));
   box.boxType = 4; // custom
